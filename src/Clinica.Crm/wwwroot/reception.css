@@ -310,3 +310,21 @@ body:not(.is-manager) [data-management], body:not(.is-manager) .nav-group-manage
 @media (max-width: 1599px) { .inbox-list { width: 320px !important; flex-basis: 320px !important; } .contact-panel { width: 290px; } }
 @media (max-width: 1279px) { .contact-panel:not(.is-open) { display: none; } }
 .notice-panel { z-index: 90; }
+/* Duas regras antigas venciam a casca no celular (out/2026, achadas pelo print da direção):
+   - style.css quebra o cabeçalho em linhas abaixo de 700 px: o título longo ("Agenda e
+     confirmações") empurrava os botões para baixo, por cima da faixa da página;
+   - workspace-ui.css esconde o ::after do item ATIVO (era o sublinhado antigo): justamente o
+     nome curto da barra de baixo — o destino em que a pessoa está ficava só com o ícone. */
+.app-header { flex-wrap: nowrap !important; }
+.header-page-title { min-width: 0 !important; overflow: hidden; }
+.app-header .header-tools, .app-header .account { flex-shrink: 0 !important; }
+@media (max-width: 760px) {
+  .app-header #navigation button.active[data-short]::after { display: block !important; content: attr(data-short) !important; position: static !important; }
+  .app-header #navigation button.active { color: var(--brand) !important; }
+  .attention-button { padding: 4px 6px !important; }
+}
+@media (max-width: 760px) {
+  /* o ::after do ativo herdava o sublinhado antigo (4 px de altura, fundo azul): o nome virava uma barrinha */
+  .app-header #navigation button[data-short]::after { height: auto !important; width: auto !important; background: none !important; border-radius: 0 !important; left: auto !important; bottom: auto !important; line-height: 1.1 !important; }
+  .app-header #navigation button.active { background: var(--brand-wash) !important; }
+}
