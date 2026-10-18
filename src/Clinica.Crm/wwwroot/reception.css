@@ -271,3 +271,42 @@ body:not(.is-manager) [data-management], body:not(.is-manager) .nav-group-manage
   .app-header .brand img { display: none !important; }
   .app-header .brand { background: var(--sheet) url('/assets/simbolo-semdor.png') center / 26px auto no-repeat; }
 }
+/* style.css desenha um "♧" ANTES do sino abaixo de 700 px (resto da primeira versão do botão de
+   notificações). O sino já é o SVG: o glifo duplicava o ícone e empurrava os vizinhos. */
+#notifications::before, #notifications::after { content: none !important; display: none !important; }
+.notice-anchor { flex: none; }
+#notifications { width: 34px; min-width: 34px; height: 34px; }
+/* Celular: a barra de baixo mostra os seis destinos do balcão INTEIROS, divididos por igual,
+   com nome curto (data-short) — item cortado na borda parece defeito, e rolagem escondida não
+   se descobre. A gestão é trabalho de mesa: no celular ela não entra na barra. */
+@media (max-width: 760px) {
+  .app-header #navigation { overflow-x: hidden !important; justify-content: space-between; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)) !important; gap: 0 !important; }
+  .app-header #navigation [data-management] { display: none !important; }
+  .app-header #navigation button, .app-header #navigation .nav-footer { flex: 1 1 0 !important; min-width: 0 !important; }
+  .app-header #navigation .nav-footer button { width: 100% !important; }
+  .app-header #navigation button { padding: 0 2px !important; border-radius: 10px !important; }
+  .app-header #navigation button .nav-text { display: none !important; }
+  .app-header #navigation button[data-short]::after { content: attr(data-short); font-size: 10.5px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .app-header #navigation button.active { box-shadow: none !important; }
+}
+@media (max-width: 760px) {
+  /* o fim de toda página precisa passar acima da barra de baixo */
+  .standard-page { padding-bottom: calc(32px + var(--bottom-nav)) !important; }
+  .page { height: calc(100dvh - var(--workspace-header) - var(--workspace-strip) - var(--bottom-nav)) !important; overflow-y: auto; }
+}
+/* Cartões de canal: selo em cima, título embaixo, situação na linha seguinte — nunca um sobre
+   o outro (o selo flutuava ao lado do título e a pílula "Planejado" ficava por cima dele). */
+.connection-card .channel-badge { display: flex !important; float: none !important; margin: 0 0 14px !important; position: static !important; }
+.connection-card .pill { position: static !important; display: inline-flex; margin: 10px 0 6px; }
+.connection-card h2 { clear: both; }
+/* Conversa: a coluna do meio é o assunto. Lista e ficha cedem largura antes dela; o título
+   corta com reticências em vez de passar por baixo dos botões. */
+.chat-heading { gap: 12px; min-width: 0; }
+.chat-title { min-width: 0 !important; overflow: hidden; }
+.chat-title h2, .chat-title > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-title > div { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.chat-title > div > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.chat-actions { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+@media (max-width: 1599px) { .inbox-list { width: 320px !important; flex-basis: 320px !important; } .contact-panel { width: 290px; } }
+@media (max-width: 1279px) { .contact-panel:not(.is-open) { display: none; } }
+.notice-panel { z-index: 90; }
