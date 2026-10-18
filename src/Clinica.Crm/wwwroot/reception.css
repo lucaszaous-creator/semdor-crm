@@ -113,3 +113,75 @@ input:focus, select:focus, textarea:focus { border-color: var(--brand); box-shad
 button[data-page="tasks"], button[data-page="pipeline"], button[data-page="callbacks"], button[data-page="ai"],
 button[data-day-view="tasks"] { display: none !important; }
 .day-grid { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+
+/* Configurações enxutas (out/2026). Com o WhatsApp desligado, o que só existe para ele some:
+   os modelos aprovados na Meta, o lembrete automático do CRM (quem lembra o paciente é o SMS
+   do Clinica — dois lembretes seriam dois SMS cobrados) e a prévia do menu do WhatsApp.
+   "Canais" saiu do rodapé: era a mesma tela que Configurações → Canais e integrações. */
+body.whatsapp-off #setting-tab-templates,
+body.whatsapp-off #setting-templates,
+body.whatsapp-off .surface:has(#flowReminders),
+body.whatsapp-off .flow-phone { display: none !important; }
+.settings-navigation button strong { color: var(--ink); }
+.settings-navigation button.selected, .settings-navigation button[aria-selected="true"] { background: var(--brand-wash); box-shadow: inset 3px 0 var(--brand); }
+
+/* Sino de avisos da agenda */
+.notice-anchor { position: relative; display: inline-flex; }
+.notice-count { position: absolute; top: -3px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--stop); color: #fff; font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; pointer-events: none; }
+.notice-panel { position: absolute; top: 44px; right: -8px; width: min(420px, calc(100vw - 24px)); max-height: min(70vh, 560px); overflow: auto;
+  background: var(--sheet); border: 1px solid var(--sheet-edge); border-radius: var(--radius); box-shadow: 0 16px 44px #1f2a3d24; z-index: 80; }
+.notice-panel header { position: sticky; top: 0; background: var(--sheet); padding: 14px 16px 10px; border-bottom: 1px solid var(--sheet-rule); display: flex; flex-direction: column; gap: 2px; }
+.notice-panel header small { color: var(--ink-faint); font-size: 11.5px; }
+.notice-panel section { padding: 6px 0; border-bottom: 1px solid var(--sheet-rule); }
+.notice-panel h4 { margin: 6px 16px; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: var(--ink-faint); }
+.notice-item { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; text-align: left;
+  padding: 9px 16px; border: 0; border-radius: 0; background: transparent; }
+.notice-item:hover { background: var(--desk); }
+.notice-item span:nth-child(2) { display: flex; flex-direction: column; min-width: 0; }
+.notice-item strong { color: var(--ink); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notice-item small { color: var(--ink-faint); font-size: 11.5px; }
+.notice-go { font-size: 11.5px; color: var(--brand); white-space: nowrap; }
+.notice-empty { padding: 18px 16px; }
+
+/* Faixa do paciente na conversa */
+.patient-strip { display: flex; align-items: center; gap: 12px; padding: 9px 22px; background: #fbfaf7; border-bottom: 1px solid var(--sheet-rule); font-size: 12.5px; color: var(--ink-soft); flex-wrap: wrap; }
+.patient-strip-label { font-size: 10.5px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--ink-faint); }
+.patient-strip-body { flex: 1; min-width: 200px; line-height: 1.6; }
+.patient-strip-body strong { color: var(--ink); }
+.patient-dialog { width: min(640px, calc(100vw - 24px)); }
+.patient-dialog .search-field { margin: 14px 0; }
+.patient-results { display: flex; flex-direction: column; gap: 8px; max-height: 55vh; overflow: auto; }
+.patient-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px 14px; border: 1px solid var(--sheet-edge); border-radius: var(--radius); background: var(--sheet); }
+.patient-card:hover { border-color: var(--brand); background: var(--brand-wash); }
+.patient-card strong { color: var(--ink); font-size: 14px; }
+.patient-card small { color: var(--ink-faint); }
+.patient-next { font-size: 12px; color: var(--ink-soft); line-height: 1.7; }
+
+/* RESPONSIVO — o balcão usa notebook de 1366, monitor largo e, às vezes, o celular. */
+@media (max-width: 1100px) {
+  .app-header #navigation button, .nav-menu>summary { padding: 8px 9px; font-size: 13px; }
+  .app-header #navigation button .nav-text { display: none; }
+  .app-header #navigation button.active .nav-text { display: inline; }
+}
+@media (max-width: 760px) {
+  .app-header { display: flex; flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 8px; }
+  .app-header #navigation { order: 3; width: 100%; height: auto; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .app-header #navigation button .nav-text { display: inline; }
+  .account strong, .account small { display: none; }
+  .account { border-left: 0; padding-left: 0; }
+  .standard-page { padding: 18px 14px 32px; }
+  .page-heading { flex-wrap: wrap; gap: 10px; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .day-grid, .dashboard-grid { grid-template-columns: 1fr; }
+  .inbox-list { width: 100%; flex: 1 1 auto; }
+  .page-inbox.has-current .inbox-list, #page-inbox.has-current .inbox-list { display: none; }
+  .chat-actions { flex-wrap: wrap; gap: 6px; }
+  .patient-strip { padding: 8px 12px; }
+  .notice-panel { position: fixed; top: 64px; right: 12px; left: 12px; width: auto; }
+  .settings-layout { display: flex; flex-direction: column; }
+  table { display: block; overflow-x: auto; }
+}
+/* O sino é a porta dos avisos da agenda: ele não some em tela estreita (as camadas antigas o
+   escondiam abaixo de 1100 px, quando ele só servia para ligar notificação do navegador). */
+#notifications { display: inline-flex !important; }
