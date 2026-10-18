@@ -17,6 +17,25 @@
     confirmed: { label: 'Confirmou', tone: 'green', verb: 'confirmou' }
   };
   const answerLabel = a => ({ confirmed: 'Confirmou', 'not-coming': 'Avisou que não vem' })[a] || '';
+  /**
+   * A resposta ao lembrete de UMA linha da agenda — a mesma palavra do balcão do Clinica
+   * (regra 2 da casa): "Confirmou", "Não vem — remarcar" e "Não confirmou" (avisado, sem
+   * resposta). Só fala de quem ainda vem; sem lembrete enviado não há selo, porque acusar de
+   * "não confirmou" quem nunca foi avisado seria o selo mentindo.
+   */
+  const rowAnswer = a => {
+    if (!a || a.status !== 'scheduled') return '';
+    if (a.answer === 'not-coming') return 'not-coming';
+    if (a.answer === 'confirmed') return 'confirmed';
+    return a.confirmation === 'notified' ? 'no-answer' : '';
+  };
+  const rowLabel = k => ({ 'not-coming': 'Não vem — remarcar', 'no-answer': 'Não confirmou', confirmed: 'Confirmou' })[k] || '';
+  /** O resumo de um dia: "1 não vem · 3 sem resposta · 2 confirmaram" (só o que existe). */
+  const daySummary = list => {
+    const n = k => (list || []).filter(a => rowAnswer(a) === k).length;
+    return [[n('not-coming'), 'não vem', 'não vêm'], [n('no-answer'), 'sem resposta', 'sem resposta'], [n('confirmed'), 'confirmou', 'confirmaram']]
+      .filter(([q]) => q).map(([q, um, varios]) => `${q} ${q === 1 ? um : varios}`).join(' · ');
+  };
   const when = iso => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const action = n => n.kind !== 'confirmed';
   /** Quantos avisos pedem uma ação da recepção (o número do sino). */
@@ -164,9 +183,16 @@
       const confirm = e.target.closest('[data-patient-confirm]'); if (confirm) run(() => link(Number(confirm.dataset.patientConfirm)));
       const pick = e.target.closest('[data-patient-pick]'); if (pick) run(() => link(Number(pick.dataset.patientPick)));
     });
+    // "Enviar mensagem" na linha da agenda: abre (ou começa) a conversa e deixa o rascunho do
+    // aviso pronto para revisar — o mesmo texto do sino e do Meu dia.
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-agenda-message]'); if (!b) return;
+      const d = b.dataset;
+      run(() => go(null, d.phone, d.name, draft({ kind: d.kind, name: d.name, startsAt: d.startsAt, professional: d.professional })));
+    });
     $('patientQuery').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => run(search), 350); });
 
     return { refreshNotices, renderPatient, go, counts, renderToday };
   }
-  return { kinds, pending, fresh, answerLabel, draft, mount };
+  return { kinds, pending, fresh, answerLabel, rowAnswer, rowLabel, daySummary, draft, mount };
 });

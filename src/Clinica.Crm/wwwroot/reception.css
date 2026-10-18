@@ -328,3 +328,18 @@ body:not(.is-manager) [data-management], body:not(.is-manager) .nav-group-manage
   .app-header #navigation button[data-short]::after { height: auto !important; width: auto !important; background: none !important; border-radius: 0 !important; left: auto !important; bottom: auto !important; line-height: 1.1 !important; }
   .app-header #navigation button.active { background: var(--brand-wash) !important; }
 }
+
+/* As respostas ao lembrete no topo da agenda (out/2026): um rótulo e três pílulas que filtram.
+   A cor é a do aviso — vermelho não vem, âmbar sem resposta, verde confirmou. */
+.agenda-answers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.agenda-answers[hidden] { display: none; }
+.agenda-answers-label { font-size: 12.5px; font-weight: 650; color: var(--ink-soft); margin-right: 4px; }
+.agenda-answer { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--sheet-edge); background: var(--sheet); color: var(--ink-soft); font-size: 13px; font-weight: 550; cursor: pointer; }
+.agenda-answer i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.agenda-answer.red i { background: var(--stop); } .agenda-answer.amber i { background: var(--warn); } .agenda-answer.green i { background: var(--ok); }
+.agenda-answer b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.agenda-answer:hover:not(:disabled) { background: var(--desk); }
+.agenda-answer[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-wash); color: var(--brand); }
+.agenda-answer:disabled { opacity: .45; cursor: default; }
+.agenda-row .small-button { white-space: nowrap; }

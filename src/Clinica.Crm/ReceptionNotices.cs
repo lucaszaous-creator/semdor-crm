@@ -14,12 +14,31 @@ public sealed record ReceptionNotice(string Id, string Kind, int AppointmentId, 
 /// - <b>confirmed</b>: confirmou nas últimas 48 h, para um horário que ainda vai acontecer;
 /// - <b>not-coming</b>: avisou que não vem (ou pediu para remarcar) — fica até o horário
 ///   passar, porque é a vaga que a recepção precisa remarcar e oferecer;
-/// - <b>no-answer</b>: o lembrete saiu há pelo menos 3 h, ninguém respondeu e o horário é
-///   nas próximas 36 h — é a ligação que a recepção ainda consegue fazer a tempo.
+/// - <b>no-answer</b>: o lembrete saiu há pelo menos 3 h, ninguém respondeu e o horário cai
+///   dentro do horizonte (<see cref="HorizonEnd"/>) — é a ligação que a recepção ainda
+///   consegue fazer a tempo.
 /// </summary>
 public static class ReceptionNotices
 {
     public static readonly TimeSpan ConfirmedWindow = TimeSpan.FromHours(48), SilenceAfter = TimeSpan.FromHours(3), Horizon = TimeSpan.FromHours(36);
+
+    /// <summary>
+    /// Até quando a recepção precisa saber de quem não respondeu: o maior entre agora + 36 h e
+    /// o fim do PRÓXIMO DIA ÚTIL, no horário de Brasília. É a mesma regra do sino do Clinica
+    /// (<c>AvisosDeConfirmacao.FimDoHorizonte</c>): só 36 h esconderiam, na sexta, a segunda —
+    /// e o lembrete da segunda sai justamente na sexta.
+    /// </summary>
+    public static DateTimeOffset HorizonEnd(DateTimeOffset now)
+    {
+        var local = now.ToOffset(Brasilia);
+        var next = local.Date.AddDays(1);
+        while (next.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) next = next.AddDays(1);
+        var endOfNext = new DateTimeOffset(next.AddDays(1), Brasilia);
+        var minimum = now + Horizon;
+        return endOfNext > minimum ? endOfNext : minimum;
+    }
+
+    static readonly TimeSpan Brasilia = TimeSpan.FromHours(-3);
 
     public static ReceptionNotice[] From(ClinicSnapshot? snapshot, IReadOnlyCollection<Conversation> conversations, DateTimeOffset now)
     {
@@ -33,7 +52,7 @@ public static class ReceptionNotices
             {
                 "confirmed" when a.AnsweredAt is { } answered && now - answered <= ConfirmedWindow => "confirmed",
                 "not-coming" => "not-coming",
-                "" when a.Confirmation == "notified" && a.NotifiedAt is { } sent && now - sent >= SilenceAfter && a.StartsAt - now <= Horizon => "no-answer",
+                "" when a.Confirmation == "notified" && a.NotifiedAt is { } sent && now - sent >= SilenceAfter && a.StartsAt <= HorizonEnd(now) => "no-answer",
                 _ => null
             };
             if (kind is null) continue;

@@ -39,6 +39,17 @@ public sealed class ReceptionNoticesTests
         Assert.Empty(Avisos(Horario(5, 20, "notified", enviadoHaHoras: 4, status: "Cancelado")));
     }
 
+    [Fact] public void Na_sexta_quem_nao_respondeu_para_segunda_ja_aparece()
+    {
+        // O lembrete da segunda sai na sexta; com só 36 h, a falta de resposta só apareceria no
+        // domingo à noite, com ninguém na clínica — a mesma regra do sino do Clinica.
+        var sexta = new DateTimeOffset(2026, 10, 23, 12, 0, 0, TimeSpan.FromHours(-3));
+        var segunda = new ClinicAppointment(9, 9, "Paciente 9", "5522999990009", new(2026, 10, 26, 9, 0, 0, TimeSpan.FromHours(-3)),
+            "", "", "Dra. Ana", "scheduled", "rev", "notified", "", null, sexta.AddHours(-4));
+        Assert.Equal("no-answer", Assert.Single(ReceptionNotices.From(new(sexta, [], [segunda]), [], sexta)).Kind);
+        Assert.Equal(new DateTimeOffset(2026, 10, 27, 0, 0, 0, TimeSpan.FromHours(-3)), ReceptionNotices.HorizonEnd(sexta));
+    }
+
     [Fact] public void Aviso_aponta_a_conversa_aberta_do_paciente()
     {
         var h = Horario(1, 20, "responded", "not-coming", respondeuHaHoras: 1);

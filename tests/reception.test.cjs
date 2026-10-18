@@ -22,3 +22,20 @@ test('rascunho vai sem acento: SMS com acento custa o triplo', () => {
 test('aviso sem regra não vira mensagem', () => {
   assert.equal(R.draft(n('outro')), '');
 });
+
+test('a linha da agenda diz a resposta com a palavra do balcão do Clinica', () => {
+  const a = (extra) => ({ status: 'scheduled', answer: '', confirmation: 'pending', ...extra });
+  assert.equal(R.rowLabel(R.rowAnswer(a({ answer: 'not-coming' }))), 'Não vem — remarcar');
+  assert.equal(R.rowLabel(R.rowAnswer(a({ answer: 'confirmed' }))), 'Confirmou');
+  assert.equal(R.rowLabel(R.rowAnswer(a({ confirmation: 'notified' }))), 'Não confirmou');
+  // Sem lembrete enviado não há selo; horário cancelado também não.
+  assert.equal(R.rowAnswer(a({})), '');
+  assert.equal(R.rowAnswer(a({ status: 'Cancelado', answer: 'not-coming' })), '');
+});
+
+test('o resumo do dia conta só o que existe, no singular e no plural', () => {
+  const a = (extra) => ({ status: 'scheduled', answer: '', confirmation: 'pending', ...extra });
+  assert.equal(R.daySummary([a({ answer: 'not-coming' }), a({ confirmation: 'notified' }), a({ confirmation: 'notified' }), a({ answer: 'confirmed' }), a({ answer: 'confirmed' })]),
+    '1 não vem · 2 sem resposta · 2 confirmaram');
+  assert.equal(R.daySummary([a({})]), '');
+});
